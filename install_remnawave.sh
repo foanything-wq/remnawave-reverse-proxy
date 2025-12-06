@@ -73,7 +73,6 @@ set_language() {
                 [ERROR_CONFIGURE_UFW]="Failed to configure UFW"
                 [ERROR_CONFIGURE_UPGRADES]="Failed to configure unattended-upgrades"
                 [ERROR_DOCKER_DNS]="Error: Unable to resolve download.docker.com. Check your DNS settings."
-                [ERROR_INSTALL_CERTBOT]="Error: Failed to install certbot"
                 [SUCCESS_INSTALL]="All packages installed successfully"
                 #Menu
                 [MENU_TITLE]="REMNAWAVE REVERSE-PROXY by eGames"
@@ -358,10 +357,10 @@ set_language() {
                 [OPEN_PANEL_LINK]="Your panel access link:"
                 [PORT_8443_WARNING]="Don't forget, port 8443 is now open to the world. After fixing the panel, select the option to close port 8443."
                 [PORT_8443_CLOSED]="Port 8443 has been closed."
-                [NGINX_CONF_NOT_FOUND]="File nginx.conf not found in $dir"
-                [NGINX_CONF_ERROR]="Failed to extract necessary parameters from nginx.conf"
-                [NGINX_CONF_MODIFY_FAILED]="Failed to modify nginx.conf"
-                [PORT_8443_ALREADY_CONFIGURED]="Port 8443 already configured in nginx.conf"
+                [CADDYFILE_NOT_FOUND]="Caddyfile not found in $dir"
+                [CADDYFILE_ERROR]="Failed to extract necessary parameters from Caddyfile"
+                [CADDYFILE_MODIFY_FAILED]="Failed to modify Caddyfile"
+                [PORT_8443_ALREADY_CONFIGURED]="Port 8443 already configured in Caddyfile"
                 [UFW_RELOAD_FAILED]="Failed to reload UFW."
                 [PORT_8443_ALREADY_CLOSED]="Port 8443 already closed in UFW."
                 #Legiz Extensions
@@ -468,7 +467,6 @@ set_language() {
                 [ERROR_CONFIGURE_UFW]="Ошибка: Не удалось настроить UFW"
                 [ERROR_CONFIGURE_UPGRADES]="Ошибка: Не удалось настроить unattended-upgrades"
                 [ERROR_DOCKER_DNS]="Ошибка: Не удалось разрешить домен download.docker.com. Проверьте настройки DNS."
-                [ERROR_INSTALL_CERTBOT]="Ошибка: Не удалось установить certbot"
                 [SUCCESSFUL_INSTALL]="Все пакеты успешно установлены"
                 #Main menu
                 [EXIT]="Выход"
@@ -749,10 +747,10 @@ set_language() {
                 [OPEN_PANEL_LINK]="Ваша ссылка для входа в панель:"
                 [PORT_8443_WARNING]="Не забудьте, что порт 8443 сейчас открыт для внешнего доступа. После восстановления панели выберите пункт закрытия порта 8443."
                 [PORT_8443_CLOSED]="Порт 8443 закрыт."
-                [NGINX_CONF_NOT_FOUND]="Файл nginx.conf не найден в $dir"
-                [NGINX_CONF_ERROR]="Не удалось извлечь необходимые параметры из nginx.conf"
-                [NGINX_CONF_MODIFY_FAILED]="Не удалось изменить конфигурацию Nginx."
-                [PORT_8443_ALREADY_CONFIGURED]="Порт 8443 уже настроен в конфигурации Nginx."
+                [CADDYFILE_NOT_FOUND]="Файл Caddyfile не найден в $dir"
+                [CADDYFILE_ERROR]="Не удалось извлечь необходимые параметры из Caddyfile"
+                [CADDYFILE_MODIFY_FAILED]="Не удалось изменить конфигурацию Caddy."
+                [PORT_8443_ALREADY_CONFIGURED]="Порт 8443 уже настроен в конфигурации Caddy."
                 [UFW_RELOAD_FAILED]="Не удалось перезагрузить UFW."
                 [PORT_8443_ALREADY_CLOSED]="Порт 8443 уже закрыт в UFW."
                 #Legiz Extensions
@@ -1264,7 +1262,7 @@ manage_install() {
     reading "${LANG[INSTALL_PROMPT]}" INSTALL_OPTION
     case $INSTALL_OPTION in
         1)
-            if [ ! -f "${DIR_REMNAWAVE}install_packages" ] || ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1 || ! command -v certbot >/dev/null 2>&1; then
+            if [ ! -f "${DIR_REMNAWAVE}install_packages" ] || ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
                 install_packages || {
                     echo -e "${COLOR_RED}${LANG[ERROR_INSTALL_DOCKER]}${COLOR_RESET}"
                     log_clear
@@ -1276,7 +1274,7 @@ manage_install() {
             log_clear
             ;;
         2)
-            if [ ! -f "${DIR_REMNAWAVE}install_packages" ] || ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1 || ! command -v certbot >/dev/null 2>&1; then
+            if [ ! -f "${DIR_REMNAWAVE}install_packages" ] || ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
                 install_packages || {
                     echo -e "${COLOR_RED}${LANG[ERROR_INSTALL_DOCKER]}${COLOR_RESET}"
                     log_clear
@@ -1292,7 +1290,7 @@ manage_install() {
             log_clear
             ;;
         4)
-            if [ ! -f "${DIR_REMNAWAVE}install_packages" ] || ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1 || ! command -v certbot >/dev/null 2>&1; then
+            if [ ! -f "${DIR_REMNAWAVE}install_packages" ] || ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
                 install_packages || {
                     echo -e "${COLOR_RED}${LANG[ERROR_INSTALL_DOCKER]}${COLOR_RESET}"
                     log_clear
@@ -2821,7 +2819,7 @@ install_packages() {
         return 1
     fi
 
-    if ! apt-get install -y ca-certificates curl jq ufw wget gnupg unzip nano dialog git certbot python3-certbot-dns-cloudflare unattended-upgrades locales dnsutils coreutils grep gawk; then
+    if ! apt-get install -y ca-certificates curl jq ufw wget gnupg unzip nano dialog git unattended-upgrades locales dnsutils coreutils grep gawk; then
         echo -e "${COLOR_RED}${LANG[ERROR_INSTALL_PACKAGES]}${COLOR_RESET}" >&2
         return 1
     fi

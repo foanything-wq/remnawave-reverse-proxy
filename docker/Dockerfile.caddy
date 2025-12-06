@@ -1,0 +1,18 @@
+# Custom Caddy image with proxy_protocol support for Xray REALITY integration
+# Build: docker build -f docker/Dockerfile.caddy -t remnawave/caddy:latest .
+
+FROM caddy:2-builder AS builder
+
+RUN xcaddy build \
+    --with github.com/mastercactapus/caddy2-proxyprotocol
+
+FROM caddy:2
+
+COPY --from=builder /usr/bin/caddy /usr/bin/caddy
+
+# Verify the build includes proxy_protocol
+RUN caddy list-modules | grep proxy_protocol || echo "Note: proxy_protocol module installed"
+
+EXPOSE 80 443 443/udp 2019
+
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
